@@ -3,6 +3,8 @@ import type { Request, Response } from "express";
 
 export default class EcopontoController {
     static async Create(req: Request, res: Response) {
+        console.log("BODY RECEBIDO:", req.body);
+
         try {
             const {
                 nome,
@@ -24,8 +26,8 @@ export default class EcopontoController {
 
             const ecopontoData = {
                 nome,
-                latitude,
-                longitude,
+                latitude: String(latitude),
+                longitude: String(longitude),
                 descricao: descricao || null,
                 cep: cep || null,
                 logradouro: logradouro || null,
@@ -57,5 +59,79 @@ export default class EcopontoController {
             return res.status(400).json({ message: 'Erro ao buscar Ecopontos', error })
         }
 
+    }
+
+    static async getEcopontosMapa(req: Request, res: Response) {
+        try {
+            const ecopontos = await prisma.ecoponto.findMany({
+                select: {
+                    id: true,
+                    nome: true,
+                    latitude: true,
+                    longitude: true,
+                    descricao: true,
+                    logradouro: true,
+                    numero: true,
+                    bairro: true,
+                    nota: true,
+                    lixeiras: {
+                        select: {
+                            id: true,
+                            tipo: true,
+                            volume_max: true,
+                            nivel_cheio: true,
+                        },
+                    },
+                },
+            });
+
+            const respostaMapa = ecopontos.map((eco) => {
+                const lixeirasComTaxa = eco.lixeiras.map((lixeira) => {
+                    const taxa =
+                        lixeira.volume_max > 0
+                            ? Number(((lixeira.nivel_cheio / lixeira.volume_max) * 100).toFixed(1))
+                            : 0;
+
+                    return {
+                        ...lixeira,
+                        taxaOcupacao: Math.min(100, Math.max(0, taxa)),
+                    };
+                });
+
+                const ocupacaoMedia =
+                    lixeirasComTaxa.length > 0
+                        ? Number(
+                            (
+                                lixeirasComTaxa.reduce((acc, item) => acc + item.taxaOcupacao, 0) /
+                                lixeirasComTaxa.length
+                            ).toFixed(1)
+                        )
+                        : 0;
+
+                const enderecoCurto = [
+                    [eco.logradouro, eco.numero].filter(Boolean).join(", "),
+                    eco.bairro,
+                ]
+                    .filter(Boolean)
+                    .join(" - ");
+
+                return {
+                    id: eco.id,
+                    nome: eco.nome,
+                    latitude: eco.latitude,
+                    longitude: eco.longitude,
+                    descricao: eco.descricao,
+                    enderecoCurto,
+                    nota: eco.nota,
+                    ocupacaoMedia,
+                    lixeiras: lixeirasComTaxa,
+                };
+            });
+
+            return res.status(200).json(respostaMapa);
+
+        } catch (error) {
+            return res.status(400).json({ message: 'Erro ao buscar Ecopontos', error })
+        }
     }
 }

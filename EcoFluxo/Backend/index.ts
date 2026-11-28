@@ -23,9 +23,9 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Incluir rotas
-app.use("/ecofluxo", routerUsuario);
-app.use("/ecofluxo", routerEcoponto);
-app.use("/ecofluxo", routerLixeira);
+app.use("/api", routerUsuario);
+app.use("/api", routerEcoponto);
+app.use("/api", routerLixeira);
 
 // Configuração do Swagger (Lê o arquivo gerado pelo swagger-autogen)
 try {

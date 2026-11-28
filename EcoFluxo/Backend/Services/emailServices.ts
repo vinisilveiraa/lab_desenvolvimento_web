@@ -1,7 +1,7 @@
 import { Interface } from "node:readline";
 import * as nodemailer from "nodemailer";
-interface EmailUser{
-    email:string;
+interface EmailUser {
+    email: string;
 }
 const EMAIL_USER = process.env.EMAIL_USER;
 const EMAIL_PASS = process.env.EMAIL_PASS;
@@ -12,17 +12,17 @@ const EMAIL_PORT = process.env.EMAIL_PORT;
 const transporter = nodemailer.createTransport({
     host: EMAIL_HOST,
     port: EMAIL_PORT,
-    auth:{
+    auth: {
         user: EMAIL_USER,
         pass: EMAIL_PASS
     }
 });
-export const send2FACodeEmail = async(toEmail:string, codigo:string)=>{
+export const send2FACodeEmail = async (toEmail: string, codigo: string) => {
     await transporter.sendMail({
         from: "EcoFluxo",
         to: toEmail,
         subject: "Código de Verificação de Acesso",
-        html:`
+        html: `
         <div style="font-family:sans-serif;
                     max-width:500px;
                     margin: 0 auto;

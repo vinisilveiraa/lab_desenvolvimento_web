@@ -1,4 +1,4 @@
-@import "tailwind.css";
+@import "tailwindcss";
 
 *, *::before, *::after {
   box-sizing: border-box;
